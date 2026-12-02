@@ -5,7 +5,7 @@ $erreurSQL = "";
 
 if (isset($_POST['nom'])) {
     try {
-        $pdo = new PDO('mysql:host=localhost;dbname=tp_securite;charset=utf8', 'root', '');
+        $pdo = new PDO('mysql:host=mysql-etu.unicaen.fr;dbname=ernault251_0;charset=utf8', 'ernault251', 'Gee3ee2eefoo8ifo');
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     } catch (Exception $e) {
         die('Erreur de connexion : ' . $e->getMessage());
@@ -14,11 +14,13 @@ if (isset($_POST['nom'])) {
     $nomRecherche = $_POST['nom'];
 
     // VULNERABILITÉ : Concaténation directe
-    $requeteAffichee = "SELECT id, username, email, role FROM utilisateurs WHERE username = '" . $nomRecherche . "'";
+    //$requeteAffichee = "SELECT id, username, email, role FROM utilisateurs WHERE username = '" . $nomRecherche . "'";
     
     try {
-        $resultat = $pdo->query($requeteAffichee);
-        $utilisateurs = $resultat->fetchAll(PDO::FETCH_ASSOC);
+        $requete = $pdo->prepare('SELECT id, username,email,role from utilisateurs where username = :username');
+        $requete->execute(['username' => $nomRecherche]);
+        $requeteAffichee = "SELECT id, username,email,role from utilisateurs where username = '". $nomRecherche . "'";
+        $utilisateurs = $requete->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {
         $erreurSQL = $e->getMessage();
     }
