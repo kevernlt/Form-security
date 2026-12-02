@@ -6,7 +6,7 @@ $succes = false;
 
 if (isset($_POST['username']) && isset($_POST['password'])) {
     try {
-        $pdo = new PDO('mysql:host=localhost;dbname=tp_securite;charset=utf8', 'root', '');
+        $pdo = new PDO('mysql:host=mysql-etu.unicaen.fr;dbname=ernault251_0;charset=utf8', 'ernault251', 'Gee3ee2eefoo8ifo');
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     } catch (Exception $e) {
         die('Erreur de connexion : ' . $e->getMessage());
@@ -16,13 +16,14 @@ if (isset($_POST['username']) && isset($_POST['password'])) {
     $pass = $_POST['password'];
 
     // VULNERABILITÉ : Concaténation dans le contrôle d'accès
-    $requeteAffichee = "SELECT * FROM utilisateurs WHERE username = '" . $user . "' AND password = '" . $pass . "'";
+    $requeteAffichee = "SELECT * FROM utilisateurs WHERE username = '" . $user . "'";
 
     try {
-        $resultat = $pdo->query($requeteAffichee);
+        $resultat = $pdo->prepare('SELECT * from utilisateurs where username = ?');
+        $resultat->execute([$user]);
         $utilisateur = $resultat->fetch(PDO::FETCH_ASSOC);
 
-        if ($utilisateur) {
+        if ($utilisateur && password_verify($pass,$utilisateur['password'])) {
             $_SESSION['user'] = $utilisateur['username'];
             $_SESSION['role'] = $utilisateur['role'];
             $message = "Connexion réussie ! Bienvenue " . htmlspecialchars($utilisateur['username']) . " (Rôle : " . htmlspecialchars($utilisateur['role']) . ")";
